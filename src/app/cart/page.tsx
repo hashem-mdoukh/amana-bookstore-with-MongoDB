@@ -4,7 +4,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import CartItem from '../components/CartItem';
-import { books } from '../data/books';
 import { Book, CartItem as CartItemType } from '../types';
 
 export default function CartPage() {
@@ -12,25 +11,39 @@ export default function CartPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Load cart from localStorage
-    const storedCart = localStorage.getItem('cart');
-    if (storedCart) {
+    // Load cart from localStorage and fetch books from the API
+    const load = async () => {
+      const storedCart = localStorage.getItem('cart');
+      if (!storedCart) {
+        setCartItems([]);
+        setIsLoading(false);
+        return;
+      }
+
       try {
         const cart: CartItemType[] = JSON.parse(storedCart);
+
+        // Fetch all books from the API and map by id
+        const res = await fetch('/api/books');
+        const allBooks: Book[] = res.ok ? await res.json() : [];
+
         const itemsWithBooks = cart
           .map(item => {
-            const book = books.find(b => b.id === item.bookId);
+            const book = allBooks.find(b => b.id === item.bookId);
             return book ? { book, quantity: item.quantity } : null;
           })
           .filter((item): item is { book: Book; quantity: number } => item !== null);
-        
+
         setCartItems(itemsWithBooks);
       } catch (error) {
-        console.error('Failed to parse cart from localStorage', error);
+        console.error('Failed to load cart or fetch books', error);
         setCartItems([]);
+      } finally {
+        setIsLoading(false);
       }
-    }
-    setIsLoading(false);
+    };
+
+    load();
   }, []);
 
   const updateQuantity = (bookId: string, newQuantity: number) => {

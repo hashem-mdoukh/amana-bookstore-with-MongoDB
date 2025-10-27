@@ -2,18 +2,41 @@
 import { NextResponse } from 'next/server';
 import { books } from '../../data/books';
 
-// GET /api/books - Return all books
+// src/app/api/books/route.ts
+import { getAllBooks } from '../../lib/services/books';
+
+// GET /api/books - Return all books from MongoDB
 export async function GET() {
   try {
+    const books = await getAllBooks(); // Calls the MONGODB function to fetch all the books
+    console.log('BOOKS API CALLED !!!!!!!');
+    console.log('Books:', books);
     return NextResponse.json(books);
   } catch (err) {
     console.error('Error fetching books:', err);
+    // It's good practice to not expose detailed error messages to the client
     return NextResponse.json(
-      { error: 'Failed to fetch books' },
+      { error: 'An error occurred while fetching books.' },
       { status: 500 }
     );
   }
 }
+
+// Note: You can now implement POST, PUT, DELETE handlers here as well,
+// using the createBook, updateBook, and deleteBook functions.
+
+// GET /api/books - Return all books -- OLD route with filesystem Data
+// export async function GET() {
+//   try {
+//     return NextResponse.json(books);
+//   } catch (err) {
+//     console.error('Error fetching books:', err);
+//     return NextResponse.json(
+//       { error: 'Failed to fetch books' },
+//       { status: 500 }
+//     );
+//   }
+// }
 
 // Future implementation notes:
 // - Connect to a database (e.g., PostgreSQL, MongoDB)

@@ -1,8 +1,10 @@
 // src/app/page.tsx
 import BookGrid from './components/BookGrid';
-import { books } from './data/books';
+import { getAllBooks } from '@/app/lib/services/books';
 
-export default function HomePage() {
+export default async function HomePage() {
+  const books = await getAllBooks();
+
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Welcome Section */}
